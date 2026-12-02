@@ -103,6 +103,7 @@ May this year bring you boundless happiness, great health, late-night food treat
 
     // --- Start Celebration Entrance ---
     startCelebrationBtn.addEventListener('click', () => {
+        if (appState.hasEntered) return;
         appState.hasEntered = true;
 
         // Start BGM
@@ -123,13 +124,10 @@ May this year bring you boundless happiness, great health, late-night food treat
 
         // Initialize 3D Cake
         if (!appState.cakeInstance) {
-            appState.cakeInstance = new BirthdayCake3D('cake-canvas-container', onCandlesBlown);
-            requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
-        }
-
-        // Initialize Balloons
-        if (!appState.balloonInstance) {
-            appState.balloonInstance = new BirthdayBalloons('balloons-game-container', onBalloonPopped);
+            setTimeout(() => {
+                appState.cakeInstance = new BirthdayCake3D('cake-canvas-container', onCandlesBlown);
+                requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+            }, 420);
         }
     });
 
@@ -304,11 +302,17 @@ May this year bring you boundless happiness, great health, late-night food treat
         if (appState.giftInstance) {
             appState.giftInstance.setPaused(tabId !== 'gift');
         }
+        if (appState.balloonInstance) {
+            appState.balloonInstance.setActive(tabId === 'balloons');
+        }
 
         if (tabId === 'gift' && !appState.giftInstance) {
             setTimeout(() => {
                 appState.giftInstance = new BirthdayGift3D('gift-canvas-container', onGiftOpened);
             }, 100);
+        }
+        if (tabId === 'balloons' && !appState.balloonInstance) {
+            appState.balloonInstance = new BirthdayBalloons('balloons-game-container', onBalloonPopped);
         }
 
         // Pause videos when leaving videos tab

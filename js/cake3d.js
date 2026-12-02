@@ -53,10 +53,14 @@ class BirthdayCake3D {
         this.camera.lookAt(0, 0.6, 0);
 
         // Renderer
-        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer = new THREE.WebGLRenderer({
+            antialias: !this.isMobile,
+            alpha: true,
+            powerPreference: 'low-power'
+        });
         this.renderer.setSize(width, height);
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 1.75));
-        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.enabled = !this.isMobile;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.container.appendChild(this.renderer.domElement);
 

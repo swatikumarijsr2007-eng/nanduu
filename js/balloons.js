@@ -11,6 +11,8 @@ class BirthdayBalloons {
         this.balloons = [];
         this.poppedCount = 0;
         this.spawnTimer = null;
+        this.spawnTimeouts = [];
+        this.isActive = true;
 
         this.wishes = [
             "May your year be filled with endless smiles & adventures! 🌟",
@@ -43,33 +45,61 @@ class BirthdayBalloons {
     }
 
     startSpawning() {
+        if (!this.isActive || this.spawnTimer) return;
         // Initial batch of balloons
-        for (let i = 0; i < 6; i++) {
-            setTimeout(() => this.createBalloon(), i * 350);
+        const isMobile = window.matchMedia('(max-width: 599px)').matches;
+        const initialCount = isMobile ? 3 : 6;
+        for (let i = 0; i < initialCount; i++) {
+            this.scheduleBalloon(i * 350);
         }
 
         // Keep a steady supply of floating balloons
         this.spawnTimer = setInterval(() => {
-            if (this.balloons.length < 8) {
+            const maxBalloons = window.matchMedia('(max-width: 599px)').matches ? 4 : 8;
+            if (this.isActive && this.balloons.length < maxBalloons) {
                 this.createBalloon();
             }
         }, 1600);
     }
 
+    setActive(active) {
+        this.isActive = Boolean(active);
+        if (this.isActive) {
+            this.startSpawning();
+            return;
+        }
+
+        clearInterval(this.spawnTimer);
+        this.spawnTimer = null;
+        this.spawnTimeouts.forEach(timeout => clearTimeout(timeout));
+        this.spawnTimeouts = [];
+        this.balloons.forEach(balloon => balloon.remove());
+        this.balloons = [];
+    }
+
     spawnBatch(count = 5) {
         for (let i = 0; i < count; i++) {
-            setTimeout(() => this.createBalloon(), i * 180);
+            this.scheduleBalloon(i * 180);
         }
     }
 
+    scheduleBalloon(delay) {
+        const timeout = setTimeout(() => {
+            this.spawnTimeouts = this.spawnTimeouts.filter(id => id !== timeout);
+            this.createBalloon();
+        }, delay);
+        this.spawnTimeouts.push(timeout);
+    }
+
     createBalloon() {
-        if (!this.container) return;
+        if (!this.container || !this.isActive) return;
 
         const balloonEl = document.createElement('div');
         balloonEl.className = 'floating-balloon';
 
         const color = this.colors[Math.floor(Math.random() * this.colors.length)];
-        const size = 62 + Math.random() * 26; // 62px to 88px for easy tapping
+        const isMobile = window.matchMedia('(max-width: 599px)').matches;
+        const size = isMobile ? 48 + Math.random() * 12 : 62 + Math.random() * 26;
         const leftPercent = 6 + Math.random() * 84;
         const duration = 6.5 + Math.random() * 5.5; // 6.5s to 12s float
         const drift = (Math.random() - 0.5) * 65;
