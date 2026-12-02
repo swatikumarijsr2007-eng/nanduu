@@ -110,7 +110,8 @@ class BirthdayBalloons {
         balloonEl.style.background = color.bg;
         balloonEl.style.boxShadow = `0 10px 25px ${color.glow}, inset -6px -6px 12px rgba(0,0,0,0.15), inset 6px 6px 12px rgba(255,255,255,0.45)`;
         balloonEl.style.setProperty('--drift', `${drift}px`);
-        balloonEl.style.animation = `balloonFloat ${duration}s ease-in-out infinite alternate, balloonRise ${duration * 1.4}s linear forwards`;
+        const riseAnimation = isMobile ? 'balloonRiseMobile' : 'balloonRise';
+        balloonEl.style.animation = `balloonFloat ${duration}s ease-in-out infinite alternate, ${riseAnimation} ${duration * 1.4}s linear forwards`;
 
         // Inner knot & string
         const knot = document.createElement('div');

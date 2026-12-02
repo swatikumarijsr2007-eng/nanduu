@@ -972,6 +972,11 @@ html, body {
     100% { bottom: 110vh; }
 }
 
+@keyframes balloonRiseMobile {
+    0% { bottom: 96px; opacity: 1; }
+    100% { bottom: 110vh; opacity: 0; }
+}
+
 @keyframes balloonFloat {
     0% { transform: translateX(calc(var(--drift) * -1)) rotate(-4deg); }
     100% { transform: translateX(var(--drift)) rotate(4deg); }
