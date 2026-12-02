@@ -19,6 +19,9 @@ class BirthdayCake3D {
         this.isBlown = false;
         this.isInteracting = false;
         this.rotationSpeed = 0.005;
+        this.isPaused = false;
+        this.isMobile = window.matchMedia('(max-width: 599px)').matches;
+        this.lastFrameTime = 0;
 
         // Touch & Mouse rotation controls
         this.isPointerDown = false;
@@ -52,7 +55,7 @@ class BirthdayCake3D {
         // Renderer
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 1.75));
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.container.appendChild(this.renderer.domElement);
@@ -527,12 +530,22 @@ class BirthdayCake3D {
             this.camera.position.z = w < 400 ? 7.8 : 6.5;
             this.camera.updateProjectionMatrix();
             this.renderer.setSize(w, h);
-            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 1.75));
         });
+    }
+
+    setPaused(paused) {
+        this.isPaused = Boolean(paused);
     }
 
     animate() {
         requestAnimationFrame(this.animate);
+
+        if (this.isPaused || document.hidden) return;
+
+        const now = performance.now();
+        if (this.isMobile && now - this.lastFrameTime < 33) return;
+        this.lastFrameTime = now;
 
         const time = performance.now() * 0.003;
 

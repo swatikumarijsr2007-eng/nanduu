@@ -197,7 +197,7 @@ May this year bring you boundless happiness, great health, late-night food treat
         if (giftSurpriseCard) {
             setTimeout(() => {
                 giftSurpriseCard.classList.add('show');
-            }, 450);
+            }, window.matchMedia('(max-width: 599px)').matches ? 180 : 260);
         }
         if (openGiftBtn) openGiftBtn.style.display = 'none';
         if (resetGiftBtn) resetGiftBtn.style.display = 'inline-flex';
@@ -298,6 +298,13 @@ May this year bring you boundless happiness, great health, late-night food treat
             }
         });
 
+        if (appState.cakeInstance) {
+            appState.cakeInstance.setPaused(tabId !== 'cake');
+        }
+        if (appState.giftInstance) {
+            appState.giftInstance.setPaused(tabId !== 'gift');
+        }
+
         if (tabId === 'gift' && !appState.giftInstance) {
             setTimeout(() => {
                 appState.giftInstance = new BirthdayGift3D('gift-canvas-container', onGiftOpened);
@@ -337,17 +344,18 @@ May this year bring you boundless happiness, great health, late-night food treat
 
         const duration = 2.2 * 1000;
         const end = Date.now() + duration;
+        const isMobile = window.matchMedia('(max-width: 599px)').matches;
 
         (function frame() {
             window.confetti({
-                particleCount: 5,
+                particleCount: isMobile ? 3 : 5,
                 angle: 60,
                 spread: 55,
                 origin: { x: 0, y: 0.8 },
                 colors: ['#ff6b81', '#ffd166', '#48dbfb', '#ff9ff3', '#1dd1a1', '#ffd700']
             });
             window.confetti({
-                particleCount: 5,
+                particleCount: isMobile ? 3 : 5,
                 angle: 120,
                 spread: 55,
                 origin: { x: 1, y: 0.8 },
@@ -486,6 +494,7 @@ May this year bring you boundless happiness, great health, late-night food treat
         const canvas = document.getElementById('bg-stars-canvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
+        const isMobile = window.matchMedia('(max-width: 599px)').matches;
 
         let width = canvas.width = window.innerWidth;
         let height = canvas.height = window.innerHeight;
@@ -496,7 +505,7 @@ May this year bring you boundless happiness, great health, late-night food treat
         });
 
         const stars = [];
-        for (let i = 0; i < 75; i++) {
+        for (let i = 0; i < (isMobile ? 32 : 75); i++) {
             stars.push({
                 x: Math.random() * width,
                 y: Math.random() * height,
@@ -506,7 +515,12 @@ May this year bring you boundless happiness, great health, late-night food treat
             });
         }
 
-        function drawStars() {
+        let lastStarFrame = 0;
+        function drawStars(now = 0) {
+            requestAnimationFrame(drawStars);
+            if (document.hidden || (isMobile && now - lastStarFrame < 33)) return;
+            lastStarFrame = now;
+
             ctx.clearRect(0, 0, width, height);
             stars.forEach(s => {
                 s.alpha += s.speed;
@@ -516,7 +530,6 @@ May this year bring you boundless happiness, great health, late-night food treat
                 ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
                 ctx.fill();
             });
-            requestAnimationFrame(drawStars);
         }
         drawStars();
     }

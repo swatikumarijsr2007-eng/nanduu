@@ -22,6 +22,9 @@ class BirthdayGift3D {
         this.isOpen = false;
         this.isOpening = false;
         this.isShaking = false;
+        this.isPaused = false;
+        this.isMobile = window.matchMedia('(max-width: 599px)').matches;
+        this.lastFrameTime = 0;
 
         // Pointer controls
         this.isPointerDown = false;
@@ -52,7 +55,7 @@ class BirthdayGift3D {
         // Renderer
         this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 1.75));
         this.renderer.shadowMap.enabled = true;
         this.container.appendChild(this.renderer.domElement);
 
@@ -248,9 +251,11 @@ class BirthdayGift3D {
         const shake = (now) => {
             const elapsed = now - shakeStart;
             if (elapsed < shakeDuration) {
-                const intensity = (1 - elapsed / shakeDuration) * 0.15;
-                this.giftGroup.rotation.z = (Math.random() - 0.5) * intensity;
-                this.giftGroup.rotation.x = this.currentRotationX + (Math.random() - 0.5) * intensity;
+                const progress = elapsed / shakeDuration;
+                const intensity = (1 - progress) * 0.055;
+                const angle = progress * Math.PI * 8;
+                this.giftGroup.rotation.z = Math.sin(angle) * intensity;
+                this.giftGroup.rotation.x = this.currentRotationX + Math.sin(angle * 0.5) * intensity;
                 requestAnimationFrame(shake);
             } else {
                 this.giftGroup.rotation.z = 0;
@@ -265,7 +270,7 @@ class BirthdayGift3D {
         const targetLidY = startLidY + 2.5;
         const targetRotX = -Math.PI / 2.5;
         const startTime = performance.now();
-        const duration = 900;
+        const duration = this.isMobile ? 1100 : 900;
 
         // Trigger particles
         this.triggerBurst();
@@ -276,8 +281,10 @@ class BirthdayGift3D {
         const animateOpen = (now) => {
             const elapsed = now - startTime;
             const t = Math.min(elapsed / duration, 1);
-            // Ease out cubic
-            const ease = 1 - Math.pow(1 - t, 3);
+            // Smooth ease-in-out for stable mobile motion
+            const ease = t < 0.5
+                ? 4 * t * t * t
+                : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
             this.boxLid.position.y = startLidY + (targetLidY - startLidY) * ease;
             this.boxLid.position.z = -1.2 * ease;
@@ -372,6 +379,12 @@ class BirthdayGift3D {
 
     animate() {
         requestAnimationFrame(this.animate);
+
+        if (this.isPaused || document.hidden) return;
+
+        const now = performance.now();
+        if (this.isMobile && now - this.lastFrameTime < 33) return;
+        this.lastFrameTime = now;
 
         const time = performance.now() * 0.002;
 
