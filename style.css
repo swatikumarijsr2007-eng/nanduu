@@ -902,7 +902,9 @@ html, body {
     cursor: pointer;
     pointer-events: auto;
     z-index: 36;
-    touch-action: manipulation;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
     transform-origin: center center;
     transition: filter 0.1s ease;
 }
@@ -911,10 +913,10 @@ html, body {
 .floating-balloon::before {
     content: '';
     position: absolute;
-    top: -16px;
-    left: -16px;
-    right: -16px;
-    bottom: -16px;
+    top: -22px;
+    left: -22px;
+    right: -22px;
+    bottom: -22px;
     border-radius: 50%;
     z-index: 2;
 }
@@ -922,7 +924,7 @@ html, body {
 /* Instant Pop Animation */
 .floating-balloon.popping {
     pointer-events: none !important;
-    animation: balloonPopExplosion 0.1s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
+    animation: balloonPopExplosion 0.18s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
 }
 
 @keyframes balloonPopExplosion {

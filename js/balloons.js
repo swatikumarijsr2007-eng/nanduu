@@ -99,7 +99,7 @@ class BirthdayBalloons {
 
         const color = this.colors[Math.floor(Math.random() * this.colors.length)];
         const isMobile = window.matchMedia('(max-width: 599px)').matches;
-        const size = isMobile ? 48 + Math.random() * 12 : 62 + Math.random() * 26;
+        const size = isMobile ? 58 + Math.random() * 10 : 62 + Math.random() * 26;
         const leftPercent = 6 + Math.random() * 84;
         const duration = 6.5 + Math.random() * 5.5; // 6.5s to 12s float
         const drift = (Math.random() - 0.5) * 65;
@@ -137,9 +137,17 @@ class BirthdayBalloons {
         };
 
         // Pointerdown responds instantaneously to both finger touch & mouse click
+        balloonEl.setAttribute('role', 'button');
+        balloonEl.setAttribute('aria-label', 'Pop balloon');
+        balloonEl.tabIndex = 0;
         balloonEl.addEventListener('pointerdown', handlePop, { passive: false });
         balloonEl.addEventListener('touchstart', handlePop, { passive: false });
         balloonEl.addEventListener('click', handlePop);
+        balloonEl.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                handlePop(event);
+            }
+        });
 
         this.container.appendChild(balloonEl);
         this.balloons.push(balloonEl);
@@ -176,7 +184,9 @@ class BirthdayBalloons {
         }
 
         // Localized Confetti Burst from balloon center
-        if (window.confetti) {
+        if (window.matchMedia('(max-width: 599px)').matches && window.fireCelebrationConfetti) {
+            window.fireCelebrationConfetti(balloonEl);
+        } else if (window.confetti) {
             window.confetti({
                 particleCount: 26,
                 spread: 75,
@@ -199,13 +209,13 @@ class BirthdayBalloons {
             this.onPopCallback(this.poppedCount, wishText);
         }
 
-        // Cleanly remove from DOM after the 90ms pop explosion
+        // Keep the balloon mounted until its pop animation finishes.
         setTimeout(() => {
             if (balloonEl.parentNode) {
                 balloonEl.parentNode.removeChild(balloonEl);
             }
             this.balloons = this.balloons.filter(b => b !== balloonEl);
-        }, 90);
+        }, 190);
     }
 
     showWishToast(text, x, y) {
