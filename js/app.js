@@ -238,6 +238,7 @@ May this year bring you boundless happiness, great health, late-night food treat
             if (window.matchMedia('(max-width: 599px)').matches) {
                 partyHornBtn.classList.add('celebration-tap');
                 setTimeout(() => partyHornBtn.classList.remove('celebration-tap'), 350);
+                fireCelebrationConfetti(partyHornBtn);
             } else {
                 document.body.classList.add('screen-shake');
                 setTimeout(() => {
@@ -346,6 +347,7 @@ May this year bring you boundless happiness, great health, late-night food treat
         if (window.matchMedia('(max-width: 599px)').matches) {
             confettiBtn.classList.add('celebration-tap');
             setTimeout(() => confettiBtn.classList.remove('celebration-tap'), 350);
+            fireCelebrationConfetti(confettiBtn);
         } else {
             fireCelebrationConfetti();
         }
@@ -354,19 +356,47 @@ May this year bring you boundless happiness, great health, late-night food treat
         }
     });
 
-    function fireCelebrationConfetti() {
-        if (!window.confetti) return;
-
+    function fireCelebrationConfetti(originElement) {
         const isMobile = window.matchMedia('(max-width: 599px)').matches;
         if (isMobile) {
-            window.confetti({
-                particleCount: 14,
-                spread: 60,
-                origin: { y: 0.6 },
-                ticks: 90
-            });
+            const existingLayers = document.querySelectorAll('.mobile-confetti-layer');
+            if (existingLayers.length >= 2) existingLayers[0].remove();
+
+            const originRect = originElement ? originElement.getBoundingClientRect() : null;
+            const originX = originRect ? originRect.left + originRect.width / 2 : window.innerWidth / 2;
+            const originY = originRect ? originRect.top + originRect.height / 2 : window.innerHeight * 0.3;
+            const colors = ['#ff6b81', '#ffd166', '#48dbfb', '#ff9ff3', '#1dd1a1', '#ffffff'];
+            const layer = document.createElement('div');
+            layer.className = 'mobile-confetti-layer';
+            layer.setAttribute('aria-hidden', 'true');
+
+            for (let i = 0; i < 28; i++) {
+                const piece = document.createElement('span');
+                const burstX = (Math.random() - 0.5) * Math.min(window.innerWidth * 0.9, 320);
+                const burstY = -(70 + Math.random() * 190);
+                piece.className = 'mobile-confetti-piece';
+                piece.style.left = `${originX}px`;
+                piece.style.top = `${originY}px`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                if (i % 4 === 0) {
+                    piece.style.width = '7px';
+                    piece.style.height = '7px';
+                    piece.style.borderRadius = '50%';
+                }
+                piece.style.setProperty('--burst-x', `${burstX}px`);
+                piece.style.setProperty('--burst-y', `${burstY}px`);
+                piece.style.setProperty('--fall-x', `${burstX * 1.25}px`);
+                piece.style.setProperty('--fall-y', `${window.innerHeight - originY + 20}px`);
+                piece.style.animationDelay = `${Math.random() * 100}ms`;
+                layer.appendChild(piece);
+            }
+
+            document.body.appendChild(layer);
+            setTimeout(() => layer.remove(), 1900);
             return;
         }
+
+        if (!window.confetti) return;
 
         const duration = 2.2 * 1000;
         const end = Date.now() + duration;
