@@ -198,6 +198,14 @@ html, body {
     opacity: 0.45;
 }
 
+.celebration-tap {
+    animation: celebrationTap 0.35s ease;
+}
+
+@keyframes celebrationTap {
+    50% { transform: scale(1.16) rotate(-8deg); }
+}
+
 /* Screen Shake on Horn */
 .screen-shake {
     animation: shakeAnim 0.35s ease;

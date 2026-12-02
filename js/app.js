@@ -234,14 +234,18 @@ May this year bring you boundless happiness, great health, late-night food treat
             if (window.birthdayAudio) {
                 window.birthdayAudio.playHorn();
             }
-            // Screen shake effect
-            document.body.classList.add('screen-shake');
-            setTimeout(() => {
-                document.body.classList.remove('screen-shake');
-            }, 350);
 
-            // Mini burst of stars
-            if (window.confetti) {
+            if (window.matchMedia('(max-width: 599px)').matches) {
+                partyHornBtn.classList.add('celebration-tap');
+                setTimeout(() => partyHornBtn.classList.remove('celebration-tap'), 350);
+            } else {
+                document.body.classList.add('screen-shake');
+                setTimeout(() => {
+                    document.body.classList.remove('screen-shake');
+                }, 350);
+
+                // Mini burst of stars
+                if (!window.confetti) return;
                 window.confetti({
                     particleCount: 22,
                     spread: 60,
@@ -339,7 +343,12 @@ May this year bring you boundless happiness, great health, late-night food treat
 
     // --- Confetti Cannon Button ---
     confettiBtn.addEventListener('click', () => {
-        fireCelebrationConfetti();
+        if (window.matchMedia('(max-width: 599px)').matches) {
+            confettiBtn.classList.add('celebration-tap');
+            setTimeout(() => confettiBtn.classList.remove('celebration-tap'), 350);
+        } else {
+            fireCelebrationConfetti();
+        }
         if (window.birthdayAudio) {
             window.birthdayAudio.playHorn();
         }
