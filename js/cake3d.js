@@ -59,7 +59,7 @@ class BirthdayCake3D {
             powerPreference: 'low-power'
         });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 1.75));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1 : 1.75));
         this.renderer.shadowMap.enabled = !this.isMobile;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         this.container.appendChild(this.renderer.domElement);
@@ -276,10 +276,12 @@ class BirthdayCake3D {
             });
 
             // Realistic PointLight cast by flame
-            const flameLight = new THREE.PointLight(0xffa502, 1.4, 3.5, 2);
-            flameLight.position.set(pos.x, 2.6, pos.z);
-            this.cakeGroup.add(flameLight);
-            this.flameLights.push(flameLight);
+            if (!this.isMobile) {
+                const flameLight = new THREE.PointLight(0xffa502, 1.4, 3.5, 2);
+                flameLight.position.set(pos.x, 2.6, pos.z);
+                this.cakeGroup.add(flameLight);
+                this.flameLights.push(flameLight);
+            }
         });
 
         // 5. 3D Animated Cake Knife
@@ -319,7 +321,8 @@ class BirthdayCake3D {
         });
         const smokeGeo = new THREE.SphereGeometry(0.05, 8, 8);
 
-        for (let i = 0; i < 24; i++) {
+        const particleCount = this.isMobile ? 8 : 24;
+        for (let i = 0; i < particleCount; i++) {
             const p = new THREE.Mesh(smokeGeo, smokeMat.clone());
             p.visible = false;
             this.scene.add(p);
@@ -338,7 +341,8 @@ class BirthdayCake3D {
     triggerSmoke(pos) {
         let spawned = 0;
         for (let p of this.smokeParticles) {
-            if (!p.active && spawned < 6) {
+            const maxSmokeParticles = this.isMobile ? 2 : 6;
+            if (!p.active && spawned < maxSmokeParticles) {
                 p.active = true;
                 p.life = 0;
                 p.maxLife = 0.8 + Math.random() * 0.6;
@@ -534,7 +538,7 @@ class BirthdayCake3D {
             this.camera.position.z = w < 400 ? 7.8 : 6.5;
             this.camera.updateProjectionMatrix();
             this.renderer.setSize(w, h);
-            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 1.75));
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1 : 1.75));
         });
     }
 

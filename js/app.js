@@ -134,7 +134,9 @@ May this year bring you boundless happiness, great health, late-night food treat
     // --- 3D Cake Handlers ---
     function onCandlesBlown() {
         if (navigator.vibrate) navigator.vibrate([100, 50, 150]);
-        fireCelebrationConfetti();
+        if (!appState.cakeInstance || !appState.cakeInstance.isCutting) {
+            fireCelebrationConfetti();
+        }
 
         if (window.birthdayAudio) {
             window.birthdayAudio.playFanfare();
@@ -346,20 +348,30 @@ May this year bring you boundless happiness, great health, late-night food treat
     function fireCelebrationConfetti() {
         if (!window.confetti) return;
 
+        const isMobile = window.matchMedia('(max-width: 599px)').matches;
+        if (isMobile) {
+            window.confetti({
+                particleCount: 14,
+                spread: 60,
+                origin: { y: 0.6 },
+                ticks: 90
+            });
+            return;
+        }
+
         const duration = 2.2 * 1000;
         const end = Date.now() + duration;
-        const isMobile = window.matchMedia('(max-width: 599px)').matches;
 
         (function frame() {
             window.confetti({
-                particleCount: isMobile ? 3 : 5,
+                particleCount: 5,
                 angle: 60,
                 spread: 55,
                 origin: { x: 0, y: 0.8 },
                 colors: ['#ff6b81', '#ffd166', '#48dbfb', '#ff9ff3', '#1dd1a1', '#ffd700']
             });
             window.confetti({
-                particleCount: isMobile ? 3 : 5,
+                particleCount: 5,
                 angle: 120,
                 spread: 55,
                 origin: { x: 1, y: 0.8 },

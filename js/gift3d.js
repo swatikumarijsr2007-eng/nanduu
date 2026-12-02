@@ -59,7 +59,7 @@ class BirthdayGift3D {
             powerPreference: 'low-power'
         });
         this.renderer.setSize(width, height);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1.25 : 1.75));
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1 : 1.75));
         this.renderer.shadowMap.enabled = !this.isMobile;
         this.container.appendChild(this.renderer.domElement);
 
