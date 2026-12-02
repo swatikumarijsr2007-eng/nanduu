@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="theme-color" content="#120e1d" />
+    <title>Happy Birthday! 🎉</title>
+
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- External Libraries (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  </head>
+  <body data-theme="cozy">
+    <!-- Ambient Fairy Lights Hanging at the top -->
+    <div class="fairy-lights-garland">
+      <span class="bulb b-gold"></span>
+      <span class="bulb b-rose"></span>
+      <span class="bulb b-blue"></span>
+      <span class="bulb b-green"></span>
+      <span class="bulb b-gold"></span>
+      <span class="bulb b-rose"></span>
+      <span class="bulb b-blue"></span>
+    </div>
+
+    <!-- Ambient Twinkling Stars Background -->
+    <canvas id="bg-stars-canvas"></canvas>
+
+    <!-- Floating Balloons Interactive Container -->
+    <div id="balloons-game-container"></div>
+
+    <!-- Intro Welcome Overlay (Personal & Handcrafted vibe) -->
+    <div id="intro-overlay" class="intro-overlay">
+      <!-- Washi tape at top of card -->
+      <div class="washi-tape tape-center"></div>
+      <div class="intro-badge">✨ HEY LISTEN! A LITTLE SECRET 🤫</div>
+      <h1 class="intro-title">Happy Birthday!</h1>
+      <p class="intro-desc">
+        Today belongs to someone truly special & wonderful
+        <span class="highlight-name bday-person-name">Birthday Star</span>! ❤️
+      </p>
+      <p class="intro-sub-note">
+        A sweet little handmade surprise just for you... 💌
+      </p>
+      <button id="start-celebration-btn" class="primary-btn pulsing-cta">
+        <span>🎈 Open Your Surprise!</span>
+      </button>
+    </div>
+
+    <!-- Sticky Top Header -->
+    <header class="app-header">
+      <div class="brand-badge">
+        <span class="cake-emoji">🎂</span>
+        <span
+          >Happy Birthday
+          <span class="bday-person-name">Special One</span>!</span
+        >
+      </div>
+      <div class="header-actions">
+        <!-- Funny Party Horn Button -->
+        <button
+          id="party-horn-btn"
+          class="icon-btn horn-btn"
+          title="Party Horn 🎺"
+        >
+          <span>🎺</span>
+        </button>
+        <!-- Music Sound Toggle -->
+        <button id="sound-toggle-btn" class="icon-btn" title="Music On/Off">
+          <span id="sound-icon">🎵</span>
+        </button>
+        <!-- Personalize Settings Button -->
+        <button
+          id="customize-btn"
+          class="icon-btn"
+          title="Personalize Name & Message"
+        >
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Sections -->
+    <main class="app-main">
+      <!-- ================= TAB 1: 3D CAKE & KNIFE CUTTING ================= -->
+      <section id="section-cake" class="tab-section active">
+        <div class="scrapbook-card">
+          <!-- Washi Tape -->
+          <div class="washi-tape tape-left"></div>
+          <!-- Cute Sticker -->
+          <div class="cute-sticker sticker-right">🎂 Treat Pending!</div>
+
+          <div class="section-header">
+            <h2 class="handwritten-title">Let's Cut The Cake! 🍰</h2>
+            <p class="sub-greeting">
+              Wishing a rocking <span class="bday-person-age">21</span>st year
+              to
+              <span class="highlight-name bday-person-name">Birthday Star</span
+              >!
+            </p>
+          </div>
+
+          <!-- 3D Cake Canvas Viewport -->
+          <div class="canvas-wrapper">
+            <div id="cake-canvas-container" class="canvas-container"></div>
+            <div class="hint-pill">
+              <span>🔄 Drag to rotate 3D cake • Tap candle to blow</span>
+            </div>
+          </div>
+
+          <!-- Action Controls: Blow Candles + Cut The Cake -->
+          <div class="action-btn-group">
+            <button id="blow-candles-btn" class="secondary-btn">
+              <span>💨 Blow Candles</span>
+            </button>
+            <button id="cut-cake-btn" class="primary-btn">
+              <span>🔪 Cut The Cake!</span>
+            </button>
+            <button
+              id="relight-candles-btn"
+              class="secondary-btn"
+              style="display: none"
+            >
+              <span>🔥 Relight Candles</span>
+            </button>
+          </div>
+
+          <!-- Revealed Wish & Slice Banner -->
+          <div id="cake-wish-banner" class="cake-wish-banner">
+            <div class="banner-badge">🎉 YAAAAY! HAPPY BIRTHDAY! 🎉</div>
+            <h3 class="banner-sub">First slice is for you! 🍰😋</h3>
+            <p class="banner-text">
+              May your life always be filled with sweetness, laughter, and
+              endless joy! (And yes, the treat bill is yours 😉🍕)
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: 3D GIFT & REAL HANDWRITTEN ENVELOPE ================= -->
+      <section id="section-gift" class="tab-section">
+        <div class="scrapbook-card">
+          <div class="washi-tape tape-right"></div>
+          <div class="cute-sticker sticker-left">🎁 Open Me!</div>
+
+          <div class="section-header">
+            <h2 class="handwritten-title">A Special Gift For You 💌</h2>
+            <p class="sub-greeting">
+              Tap the box or button to unwrap your surprise!
+            </p>
+          </div>
+
+          <!-- 3D Gift Box Canvas Viewport -->
+          <div class="canvas-wrapper">
+            <div id="gift-canvas-container" class="canvas-container"></div>
+            <div class="hint-pill">
+              <span>✨ Tap the gift box to unwrap the surprise</span>
+            </div>
+          </div>
+
+          <!-- Gift Actions -->
+          <div class="action-btn-group">
+            <button id="open-gift-btn" class="primary-btn">
+              <span>🎁 Unwrap Surprise</span>
+            </button>
+            <button
+              id="reset-gift-btn"
+              class="secondary-btn"
+              style="display: none"
+            >
+              <span>🔄 Pack Gift Again</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Realistic Handcrafted Envelope & Folded Letter -->
+        <div id="gift-surprise-card" class="envelope-modal-overlay">
+          <div class="kraft-envelope">
+            <!-- Envelope Flap & Wax Seal Stamp -->
+            <div class="envelope-top-bar">
+              <span class="envelope-tag"
+                >To:
+                <span class="bday-person-name">Birthday Star</span> ❤️</span
+              >
+              <button
+                id="close-gift-card-btn"
+                class="close-card-btn"
+                title="Close"
+              >
+                &times;
+              </button>
+            </div>
+
+            <!-- Wax Seal Badge -->
+            <div class="wax-seal-wrapper">
+              <div class="wax-seal">
+                <span>❤️</span>
+              </div>
+            </div>
+
+            <!-- Inner Ruled Notebook Letter with Handwriting -->
+            <div class="letter-sheet">
+              <div class="washi-tape tape-center-letter"></div>
+              <div class="letter-header">
+                <span class="letter-date">📅 Special Day</span>
+                <span class="letter-location">From the Heart ✨</span>
+              </div>
+
+              <h3 class="letter-salutation">
+                Dear <span class="bday-person-name">Birthday Star</span>,
+              </h3>
+
+              <div class="letter-body bday-custom-message">
+                Happy Birthday! 🎉<br /><br />
+                My only wish for you today is that you always keep smiling, no
+                matter what! Your presence and that bright smile genuinely light
+                up every room you walk into.<br /><br />
+                May this year bring you boundless happiness, great health,
+                late-night food treats, and may every single dream you hold
+                close turn into reality!<br /><br />
+                (And remember: another year older, but you better stay just as
+                delightfully crazy 😉 Party treat is pending!)
+              </div>
+
+              <div class="letter-sign-off">
+                <span>So Glad To Be With You!</span>
+                <strong class="letter-author"
+                  >Since 14 Years ❤️</strong
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: MEMORIES SCRAPBOOK WITH PHOTO UPLOAD ================= -->
+      <section id="section-memories" class="tab-section">
+        <div class="scrapbook-card">
+          <div class="washi-tape tape-center"></div>
+          <div class="section-header">
+            <h2 class="handwritten-title">Scrapbook Memories 📸</h2>
+            <p class="sub-greeting">
+              Har photo mein chhupi hai ek pyaari si yaad!
+            </p>
+          </div>
+
+          <div class="memories-grid">
+            <!-- Polaroid 1 -->
+            <div class="polaroid-card tilt-left" data-polaroid-id="p1">
+              <div class="washi-tape tape-corner-left"></div>
+              <div
+                class="polaroid-img-wrapper"
+                title="Tap to upload your photo"
+              >
+                <img
+                  id="polaroid-img-1"
+                  src="photo1.jpeg"
+                  alt="Ghar mein dance aur masti"
+                  class="polaroid-img"
+                />
+                <label for="upload-photo-1" class="upload-badge">
+                  <span>📷 Change Photo</span>
+                </label>
+                <input
+                  type="file"
+                  id="upload-photo-1"
+                  class="photo-file-input"
+                  accept="image/*"
+                  style="display: none"
+                />
+              </div>
+              <div class="polaroid-caption">
+                <span
+                  class="polaroid-handwriting"
+                  contenteditable="true"
+                  title="Click to edit text"
+                  >Happy birthday to my favourite headache! 😄🎂</span
+                >
+                <button class="like-memory-btn" title="Heart this memory">
+                  ❤️
+                </button>
+              </div>
+            </div>
+
+            <!-- Polaroid 2 -->
+            <div class="polaroid-card tilt-right" data-polaroid-id="p2">
+              <div class="washi-tape tape-corner-right"></div>
+              <div
+                class="polaroid-img-wrapper"
+                title="Tap to upload your photo"
+              >
+                <img
+                  id="polaroid-img-2"
+                  src="photo2.jpeg"
+                  alt="Mirror selfie"
+                  class="polaroid-img"
+                />
+                <label for="upload-photo-2" class="upload-badge">
+                  <span>📷 Change Photo</span>
+                </label>
+                <input
+                  type="file"
+                  id="upload-photo-2"
+                  class="photo-file-input"
+                  accept="image/*"
+                  style="display: none"
+                />
+              </div>
+              <div class="polaroid-caption">
+                <span
+                  class="polaroid-handwriting"
+                  contenteditable="true"
+                  title="Click to edit text"
+                  >Stay crazy, stay cute and never change! 🥰🎉</span
+                >
+                <button class="like-memory-btn" title="Heart this memory">
+                  ❤️
+                </button>
+              </div>
+            </div>
+
+            <!-- Polaroid 3 -->
+            <div class="polaroid-card tilt-left" data-polaroid-id="p3">
+              <div class="washi-tape tape-corner-left"></div>
+              <div
+                class="polaroid-img-wrapper"
+                title="Tap to upload your photo"
+              >
+                <img
+                  id="polaroid-img-3"
+                  src="photo3.jpeg"
+                  alt="Friends ke saath outdoor selfie"
+                  class="polaroid-img"
+                />
+                <label for="upload-photo-3" class="upload-badge">
+                  <span>📷 Change Photo</span>
+                </label>
+                <input
+                  type="file"
+                  id="upload-photo-3"
+                  class="photo-file-input"
+                  accept="image/*"
+                  style="display: none"
+                />
+              </div>
+              <div class="polaroid-caption">
+                <span
+                  class="polaroid-handwriting"
+                  contenteditable="true"
+                  title="Click to edit text"
+                  >More drama, more gossip, more memories! 🫶🎂</span
+                >
+                <button class="like-memory-btn" title="Heart this memory">
+                  ❤️
+                </button>
+              </div>
+            </div>
+
+            <!-- Polaroid 4 -->
+            <div class="polaroid-card tilt-right" data-polaroid-id="p4">
+              <div class="washi-tape tape-top"></div>
+              <div
+                class="polaroid-img-wrapper"
+                title="Tap to upload your photo"
+              >
+                <img
+                  id="polaroid-img-4"
+                  src="photo4.jpeg"
+                  alt="Art wall ke saamne Spider-Man mask wali photo"
+                  class="polaroid-img"
+                />
+                <label for="upload-photo-4" class="upload-badge">
+                  <span>📷 Change Photo</span>
+                </label>
+                <input
+                  type="file"
+                  id="upload-photo-4"
+                  class="photo-file-input"
+                  accept="image/*"
+                  style="display: none"
+                />
+              </div>
+              <div class="polaroid-caption">
+                <span
+                  class="polaroid-handwriting"
+                  contenteditable="true"
+                  title="Click to edit text"
+                  >Life would be boring without your nonsense! 💕✨</span
+                >
+                <button class="like-memory-btn" title="Heart this memory">
+                  ❤️
+                </button>
+              </div>
+            </div>
+
+            <!-- Polaroid 5 -->
+            <div class="polaroid-card tilt-left" data-polaroid-id="p5">
+              <div class="washi-tape tape-top-right"></div>
+              <div
+                class="polaroid-img-wrapper"
+                title="Tap to upload your photo"
+              >
+                <img
+                  id="polaroid-img-5"
+                  src="photo5.jpeg"
+                  alt="Car mein cute smile"
+                  class="polaroid-img"
+                />
+                <label for="upload-photo-5" class="upload-badge">
+                  <span>📷 Change Photo</span>
+                </label>
+                <input
+                  type="file"
+                  id="upload-photo-5"
+                  class="photo-file-input"
+                  accept="image/*"
+                  style="display: none"
+                />
+              </div>
+              <div class="polaroid-caption">
+                <span
+                  class="polaroid-handwriting"
+                  contenteditable="true"
+                  title="Click to edit text"
+                  >Love you, idiot! Keep shining always! 💖🎉</span
+                >
+                <button class="like-memory-btn" title="Heart this memory">
+                  ❤️
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <p class="scrapbook-tip">
+            💡
+            <em
+              >Tip: Tap on any photo to upload pictures directly from your
+              device!</em
+            >
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= TAB: 2 VIDEO MOMENTS ================= -->
+      <section id="section-videos" class="tab-section">
+        <div class="scrapbook-card">
+          <div class="washi-tape tape-center"></div>
+          <div class="cute-sticker sticker-right">🎬 Watch Us!</div>
+
+          <div class="section-header">
+            <h2 class="handwritten-title">Special Video Moments 🎬</h2>
+            <p class="sub-greeting">
+              Ek precious video memory jo tumhari cuteness aur drama dono dikhati hai!
+            </p>
+          </div>
+
+          <div class="videos-grid">
+            <!-- Video Reel 1 -->
+            <div class="video-card">
+              <div class="washi-tape tape-left" style="top: -8px"></div>
+              <div class="video-wrapper">
+                <video
+                  id="bday-video-1"
+                  controls
+                  playsinline
+                  loop
+                  poster="photo1.jpeg"
+                >
+                  <source
+                    src="Video.mp4"
+                    type="video/mp4"
+                  />
+                  Your browser does not support HTML5 video.
+                </video>
+              </div>
+              <div class="video-footer">
+                <span
+                  class="video-caption"
+                  contenteditable="true"
+                  title="Click to edit caption"
+                  >Keep smiling, idiot. It suits you! 🥹<br />One more year of being dramatic! 😌</span
+                >
+                <label for="upload-video-1" class="upload-video-btn">
+                  <span>📹 Change Video 1</span>
+                </label>
+                <input
+                  type="file"
+                  id="upload-video-1"
+                  class="video-file-input"
+                  accept="video/*"
+                  style="display: none"
+                />
+              </div>
+            </div>
+
+          </div>
+
+          <p class="scrapbook-tip">
+            💡
+            <em
+              >Tip: Tap "Change Video" to upload any MP4/video clip from your
+              gallery!</em
+            >
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: BALLOON POP & WISHES ================= -->
+      <section id="section-balloons" class="tab-section">
+        <div class="scrapbook-card">
+          <div class="washi-tape tape-right"></div>
+          <div class="section-header">
+            <h2 class="handwritten-title">Pop the Balloons! 🎈</h2>
+            <p class="sub-greeting">
+              Tap the floating balloons to pop them and reveal secret fortunes!
+            </p>
+          </div>
+
+          <div class="balloon-stats-bar">
+            <span>Balloons Popped:</span>
+            <strong
+              id="balloons-popped-count"
+              style="color: var(--accent-primary); font-size: 1.25rem"
+              >0</strong
+            >
+          </div>
+
+          <div class="action-btn-group">
+            <button id="spawn-balloons-btn" class="primary-btn">
+              <span>🎈 Launch More Balloons!</span>
+            </button>
+            <button class="secondary-btn" onclick="fireCelebrationConfetti()">
+              <span>🎊 Confetti Blast</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Confetti Firework Trigger -->
+    <button
+      id="confetti-trigger-btn"
+      class="floating-confetti-btn"
+      title="Party Confetti"
+    >
+      <span>🎉</span>
+    </button>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="cake">
+        <span class="nav-icon">🎂</span>
+        <span>Cake</span>
+      </button>
+      <button class="nav-item" data-tab="gift">
+        <span class="nav-icon">💌</span>
+        <span>Gift</span>
+      </button>
+      <button class="nav-item" data-tab="memories">
+        <span class="nav-icon">📸</span>
+        <span>Photos</span>
+      </button>
+      <button class="nav-item" data-tab="videos">
+        <span class="nav-icon">🎬</span>
+        <span>Videos</span>
+      </button>
+      <button class="nav-item" data-tab="balloons">
+        <span class="nav-icon">🎈</span>
+        <span>Fun</span>
+      </button>
+    </nav>
+
+    <!-- Personalization Modal -->
+    <div id="customize-modal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 class="modal-title">⚙️ Personalize Surprise</h3>
+          <button id="close-customize-modal" class="close-modal-btn">
+            &times;
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Birthday Person's Name</label>
+          <input
+            type="text"
+            id="input-name"
+            class="input-field"
+            placeholder="e.g. Swati / Alex"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Age / Milestone</label>
+          <input
+            type="text"
+            id="input-age"
+            class="input-field"
+            placeholder="e.g. 21"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label"
+            >Heartfelt Letter / Message (Inside the Envelope)</label
+          >
+          <textarea
+            id="input-message"
+            class="input-field"
+            placeholder="Write your personal message here..."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Aesthetic Mood / Theme</label>
+          <select id="select-theme" class="input-field">
+            <option value="cozy">🌸 Cozy Scrapbook (Handcrafted Warm)</option>
+            <option value="gold">✨ Golden Luxury Night</option>
+            <option value="rose">💖 Romantic Blossom</option>
+            <option value="midnight">🌌 Midnight Fairy Lights</option>
+          </select>
+        </div>
+
+        <div class="action-btn-group" style="margin-top: 18px">
+          <button
+            id="save-customize-btn"
+            class="primary-btn"
+            style="flex: 1; justify-content: center"
+          >
+            <span>✓ Save Update</span>
+          </button>
+          <button
+            id="share-link-btn"
+            class="secondary-btn"
+            style="flex: 1; justify-content: center"
+          >
+            <span>🔗 Share Link</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/cake3d.js"></script>
+    <script src="js/gift3d.js"></script>
+    <script src="js/balloons.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
